@@ -17,4 +17,6 @@ test('get started link', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Installation' })).toBeVisible();
 
   console.log('I m updading feature branch')
+
+  console.log('updated agin')
 });
