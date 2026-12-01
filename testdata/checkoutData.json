@@ -1,0 +1,45 @@
+{
+  "environment": {
+    "baseUrl": "https://example.com",
+    "retryCount": 3,
+    "isHeadless": true
+  },
+  "customer": {
+    "credentials": {
+      "userName": "rahul.sharma@example.com",
+      "password": "StrongPassword@2026"
+    },
+    "shippingAddress": {
+      "street": "100 Feet Road, Indiranagar",
+      "city": "Bengaluru",
+      "pincode": 560038,
+      "landmark": null
+    }
+  },
+  "cart": {
+    "items": [
+      {
+        "sku": "LAP-900",
+        "name": "Pro Laptop 16",
+        "price": 125000,
+        "inStock": true
+      },
+      {
+        "sku": "MOU-102",
+        "name": "Wireless Ergonomic Mouse",
+        "price": 2500,
+        "inStock": true
+      }
+    ],
+    "coupons": [
+      { "code": "WELCOME10", "discountPercent": 10 },
+      { "code": "FESTIVE20", "discountPercent": 20 }
+    ]
+  },
+  "payment": {
+    "upi": {
+      "vpa": "rahul.sharma@okicici",
+      "expectedStatus": "SUCCESS"
+    }
+  }
+}
