@@ -9,7 +9,9 @@
     "execute:dev": "cross-env ENV=dev playwright test",
     "execute:qa:headed": "cross-env ENV=qa playwright test --headed",
     "execute:stage:headed": "cross-env ENV=stage playwright test --headed",
-    "report:open": "playwright show-report"
+    "report:open": "playwright show-report",
+    "sync-data": "npx ts-node utils/generateCsvTypes.ts"
+    
   },
   "keywords": [],
   "type": "commonjs",

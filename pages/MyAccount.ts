@@ -3,7 +3,7 @@ import { Page, Locator } from '@playwright/test'
 export class MyAccount {
     private readonly page: Page;
     private readonly myAccountHeading: Locator;
-    private readonly logoutLink: Locator;
+    public readonly logoutLink: Locator;
 
     constructor(page: Page) {
         this.page = page;

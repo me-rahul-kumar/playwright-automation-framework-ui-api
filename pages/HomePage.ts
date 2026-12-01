@@ -7,7 +7,7 @@ export class Homepage{
 
     private readonly myAccountLink: Locator;
     private readonly loginButton: Locator;
-    private readonly logoImg:Locator;
+    public readonly logoImg:Locator;
    
 
     constructor(page: Page)

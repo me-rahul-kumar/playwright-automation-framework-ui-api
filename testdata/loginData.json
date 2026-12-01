@@ -1,0 +1,6 @@
+{
+  "loginUserName": "loginAdmin_user",
+  "loginuserId": "USR_101",
+  "loginpassword": "SecretPassword@123",
+  "loginbaseUrl": "https://example.com"
+}

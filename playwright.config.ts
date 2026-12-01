@@ -1,4 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
+import path from 'path'
+import { ENV } from './utils/envConfig';
+
+//const authFile=path.resolve(__dirname, 'playwright/.auth/user.json' )
 
 /**
  * Read environment variables from file.
@@ -28,15 +32,32 @@ export default defineConfig({
     /* Base URL to use in actions like `await page.goto('')`. */
     // baseURL: 'http://localhost:3000',
 
+    baseURL: ENV.BASE_URL,
+
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: 'on-first-retry',
   },
 
   /* Configure projects for major browsers */
   projects: [
+
+    //// Runs login and saves browser storage state.
+
+    // {
+    //   name: 'setup',
+    //   testMatch: '**/auth.setup.ts'
+    // },
+
+    // Main tests reuse the saved authentication.
+
     {
       name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
+      use: {
+         ...devices['Desktop Chrome'],
+        // storageState: authFile
+
+       },
+      // dependencies: ['setup']
     }
     
     /*
