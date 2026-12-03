@@ -1,0 +1,63 @@
+
+name: Validate GitHub Environment
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Select environment
+        required: true
+        type: choice
+        default: qa
+        options:
+          - qa
+          - stage
+
+jobs:
+  validate:
+    name: Validate ${{ inputs.environment }}
+    runs-on: ubuntu-latest
+
+    environment: ${{ inputs.environment }}
+
+    env:
+      WEB_APP_URL: ${{ vars.WEB_APP_URL }}
+      APP_ENV: ${{ vars.APP_ENV }}
+      APP_EMAIL: ${{ secrets.APP_EMAIL }}
+      APP_PASSWORD: ${{ secrets.APP_PASSWORD }}
+
+    steps:
+      - name: Print Environment Variables
+        run: |
+          echo "================================"
+          echo "Selected Environment: ${{ inputs.environment }}"
+          echo "================================"
+          echo "APP_ENV = $APP_ENV"
+          echo "WEB_APP_URL = $WEB_APP_URL"
+
+      - name: Validate Secrets
+        run: |
+          echo "================================"
+          echo "Secret Validation"
+          echo "================================"
+
+          if [ -n "$APP_EMAIL" ]; then
+            echo "APP_EMAIL = Configured"
+          else
+            echo "APP_EMAIL = Missing"
+          fi
+
+          if [ -n "$APP_PASSWORD" ]; then
+            echo "APP_PASSWORD = Configured"
+          else
+            echo "APP_PASSWORD = Missing"
+          fi
+
+      - name: Validate Required Variables
+        run: |
+          test -n "$APP_ENV" || { echo "APP_ENV is missing"; exit 1; }
+          test -n "$WEB_APP_URL" || { echo "WEB_APP_URL is missing"; exit 1; }
+          test -n "$APP_EMAIL" || { echo "APP_EMAIL is missing"; exit 1; }
+          test -n "$APP_PASSWORD" || { echo "APP_PASSWORD is missing"; exit 1; }
+
+          echo "All environment configurations are available!"
