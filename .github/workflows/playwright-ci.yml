@@ -1,0 +1,102 @@
+
+name: Playwright CI Pipeline
+
+#on:
+#  pull_request:
+#    branches:
+#      - develop
+#      - stage
+#    types:
+#      - opened
+#      - synchronize
+#      - reopened
+#      - closed
+
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Select environment
+        required: true
+        type: choice
+        options:
+          - qa
+          - stage
+
+      suite:
+        description: Select test suite
+        required: true
+        type: choice
+        options:
+          - smoke
+          - regression
+
+jobs:
+  playwright-tests:
+    name: Playwright Tests
+
+    # Run only:
+    # 1. PRs targeting develop
+    # 2. PRs from develop targeting stage
+    # 3. Successfully merged PRs
+    # 4. Manual executions
+
+    if: |
+      github.event_name == 'workflow_dispatch' ||
+      (
+        github.event_name == 'pull_request' &&
+        (
+          github.base_ref == 'develop' ||
+          (
+            github.base_ref == 'stage' &&
+            github.head_ref == 'develop'
+          )
+        ) &&
+        (
+          github.event.action != 'closed' ||
+          github.event.pull_request.merged == true
+        )
+      )
+
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    # Automatically select GitHub Environment
+    environment: ${{ github.event_name == 'workflow_dispatch' && inputs.environment || (github.base_ref == 'stage' && 'stage' || 'qa') }}
+
+    env:
+      WEB_APP_URL: ${{ vars.WEB_APP_URL }}
+      APP_ENV: ${{ vars.APP_ENV }}
+      APP_EMAIL: ${{ secrets.APP_EMAIL }}
+      APP_PASSWORD: ${{ secrets.APP_PASSWORD }}
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Install Playwright Browsers
+        run: npx playwright install --with-deps
+
+      - name: Display Execution Configuration
+        run: |
+          echo "Environment: $APP_ENV"
+          echo "Application URL: $WEB_APP_URL"
+
+      - name: Execute Playwright Tests
+        run: |
+          npx playwright test --grep "${{ github.event_name == 'workflow_dispatch' && (inputs.suite == 'smoke' && '@smoke' || '@regression') || (github.base_ref == 'stage' && '@smoke' || (github.event.action == 'closed' && '@regression' || '@smoke')) }}"
+
+      - name: Upload Playwright Report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 30
